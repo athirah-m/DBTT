@@ -88,7 +88,7 @@ export default function AddCertification() {
 
       // Redirect after success
       setTimeout(() => {
-        navigate("/wallet");
+        navigate("/dashboard/wallet");
       }, 2000);
     }, 2000);
   };
@@ -203,10 +203,10 @@ export default function AddCertification() {
         <div className="max-w-md mx-auto px-4 py-4">
           <div className="flex items-center gap-3">
             <Link
-              to="/wallet"
+              to="/dashboard/wallet"
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <ArrowLeft className="w-5 h-5 text-gray-900" />
+              <ArrowLeft className="w-6 h-6 text-gray-700" />
             </Link>
             <div className="flex-1">
               <h1 className="text-lg font-bold text-gray-900">Add Certification</h1>
@@ -597,7 +597,7 @@ export default function AddCertification() {
 
             <button
               type="button"
-              onClick={() => navigate("/wallet")}
+              onClick={() => navigate("/dashboard/wallet")}
               className="w-full bg-white hover:bg-gray-50 text-gray-900 font-medium py-3 rounded-xl border border-gray-300 transition-colors"
             >
               Cancel

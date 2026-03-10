@@ -91,11 +91,11 @@ export default function Dashboard() {
               <span>Member since Jan 2024</span>
             </div>
             <Link
-              to="/qr/all"
+              to="/dashboard/qr/all"
               className="bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg px-3 py-1.5 flex items-center gap-1 transition-colors"
             >
               <QrCode className="w-4 h-4 text-white" />
-              <span className="text-xs font-medium text-white">QR Code</span>
+              <span className="text-white text-xs font-medium">Share</span>
             </Link>
           </div>
         </div>
@@ -172,7 +172,7 @@ export default function Dashboard() {
 
         {/* Quick Action */}
         <Link
-          to="/verify"
+          to="/dashboard/verify"
           className="block bg-gradient-to-r from-orange-400 to-orange-500 rounded-2xl p-4 text-white shadow-sm"
         >
           <div className="flex items-center gap-3">

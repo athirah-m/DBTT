@@ -57,10 +57,10 @@ export default function CertificationQR() {
         <div className="max-w-md mx-auto px-4 py-4">
           <div className="flex items-center gap-3">
             <Link
-              to="/wallet"
+              to="/dashboard/wallet"
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <ArrowLeft className="w-5 h-5 text-gray-900" />
+              <ArrowLeft className="w-6 h-6 text-gray-700" />
             </Link>
             <div className="flex-1">
               <h1 className="text-lg font-bold text-gray-900">Share Certification</h1>

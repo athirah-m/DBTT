@@ -207,11 +207,13 @@ export default function CertificationWallet() {
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                       <Link
-                        to={`/qr/${cert.id}`}
+                        to={`/dashboard/qr/${cert.id}`}
                         className="flex flex-col items-center gap-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg p-3 transition-colors"
                       >
                         <QrCode className="w-5 h-5 text-blue-600" />
-                        <span className="text-xs text-blue-600 font-medium">QR Code</span>
+                        <span className="text-xs text-blue-600 font-medium">
+                          QR Code
+                        </span>
                       </Link>
                       <button
                         onClick={() => handleDownload(cert.fileUrl, cert.fileName, cert.name)}
@@ -246,7 +248,7 @@ export default function CertificationWallet() {
 
         {/* Add New Button */}
         <Link
-          to="/add-certification"
+          to="/dashboard/add-certification"
           className="w-full mt-6 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm"
         >
           <Shield className="w-5 h-5" />

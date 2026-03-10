@@ -8,47 +8,57 @@ import AddCertification from "./components/add-certification";
 import EducationHub from "./components/education-hub";
 import Login from "./components/login";
 import WorkshopSignup from "./components/workshop-signup";
+import RedirectToDashboard from "./components/redirect-to-dashboard";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Login />,
+    errorElement: <RedirectToDashboard />,
   },
   {
     path: "/login",
     element: <Login />,
+    errorElement: <RedirectToDashboard />,
   },
   {
+    path: "/dashboard",
     element: <Layout />,
+    errorElement: <RedirectToDashboard />,
     children: [
       {
-        path: "/dashboard",
+        index: true,
         element: <Dashboard />,
       },
       {
-        path: "/dashboard/wallet",
+        path: "wallet",
         element: <CertificationWallet />,
       },
       {
-        path: "/dashboard/qr/:certId",
+        path: "qr/:certId",
         element: <CertificationQR />,
       },
       {
-        path: "/dashboard/verify",
+        path: "verify",
         element: <VerificationScanner />,
       },
       {
-        path: "/dashboard/add-certification",
+        path: "add-certification",
         element: <AddCertification />,
       },
       {
-        path: "/dashboard/education",
+        path: "education",
         element: <EducationHub />,
       },
       {
-        path: "/dashboard/workshop/:workshopId",
+        path: "workshop/:workshopId",
         element: <WorkshopSignup />,
       },
     ],
+  },
+  // Catch-all route for any unmatched paths - redirects to dashboard
+  {
+    path: "*",
+    element: <RedirectToDashboard />,
   },
 ]);
