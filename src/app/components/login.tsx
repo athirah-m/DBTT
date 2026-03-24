@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Shield, Mail, Lock, Eye, EyeOff, Briefcase } from "lucide-react";
+import { Shield, Mail, Lock, Eye, EyeOff, Briefcase, HardHat, Building2 } from "lucide-react";
 
 export default function Login() {
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
+  const [userRole, setUserRole] = useState<"employee" | "employer">("employee");
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -21,16 +22,27 @@ export default function Login() {
     setLoading(true);
 
     try {
+      // Store the user role in localStorage
+      localStorage.setItem("userRole", userRole);
+
       if (isLogin) {
-        // For demo purposes, just navigate to dashboard
+        // For demo purposes, just navigate based on role
         // In production, this would call Supabase auth
         setTimeout(() => {
-          navigate("/dashboard");
+          if (userRole === "employee") {
+            navigate("/employee/dashboard");
+          } else {
+            navigate("/employer/dashboard");
+          }
         }, 1000);
       } else {
         // Sign up
         setTimeout(() => {
-          navigate("/dashboard");
+          if (userRole === "employee") {
+            navigate("/employee/dashboard");
+          } else {
+            navigate("/employer/dashboard");
+          }
         }, 1000);
       }
     } catch (err) {
@@ -104,6 +116,66 @@ export default function Login() {
             >
               Sign Up
             </button>
+          </div>
+
+          {/* Role Selection */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-gray-700 mb-3">
+              I am a:
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setUserRole("employee")}
+                className={`p-4 rounded-xl border-2 transition-all ${
+                  userRole === "employee"
+                    ? "border-orange-500 bg-orange-50"
+                    : "border-gray-200 bg-white hover:border-gray-300"
+                }`}
+              >
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3 ${
+                  userRole === "employee" ? "bg-orange-500" : "bg-orange-100"
+                }`}>
+                  <HardHat className={`w-6 h-6 ${
+                    userRole === "employee" ? "text-white" : "text-orange-600"
+                  }`} />
+                </div>
+                <p className={`font-semibold text-sm ${
+                  userRole === "employee" ? "text-orange-700" : "text-gray-900"
+                }`}>
+                  Welder
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Manage certifications
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setUserRole("employer")}
+                className={`p-4 rounded-xl border-2 transition-all ${
+                  userRole === "employer"
+                    ? "border-purple-500 bg-purple-50"
+                    : "border-gray-200 bg-white hover:border-gray-300"
+                }`}
+              >
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3 ${
+                  userRole === "employer" ? "bg-purple-500" : "bg-purple-100"
+                }`}>
+                  <Building2 className={`w-6 h-6 ${
+                    userRole === "employer" ? "text-white" : "text-purple-600"
+                  }`} />
+                </div>
+                <p className={`font-semibold text-sm ${
+                  userRole === "employer" ? "text-purple-700" : "text-gray-900"
+                }`}>
+                  Employer
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Verify workforce
+                </p>
+              </button>
+            </div>
           </div>
 
           {/* Form */}
@@ -215,42 +287,51 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className={`w-full font-semibold py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                userRole === "employee" 
+                  ? "bg-orange-600 hover:bg-orange-700" 
+                  : "bg-purple-600 hover:bg-purple-700"
+              } text-white`}
             >
-              {loading ? "Please wait..." : isLogin ? "Login" : "Create Account"}
+              {loading ? "Please wait..." : isLogin ? `Login as ${userRole === "employee" ? "Welder" : "Employer"}` : "Create Account"}
             </button>
           </form>
 
           {/* Features */}
           {!isLogin && (
             <div className="mt-8 space-y-3">
-              <p className="text-sm text-gray-500 text-center mb-4">
+              <p className="text-sm font-medium text-gray-700 text-center mb-4">
                 What you'll get:
               </p>
-              <div className="space-y-2">
-                {[
+              <div className="space-y-3">
+                {userRole === "employee" ? [
                   "Store all your certifications digitally",
                   "Share credentials instantly via QR code",
-                  "Access free upskilling courses & workshops",
-                  "Verified by employers in real-time",
+                  "Access FREE upskilling courses & workshops",
+                  "Blockchain-verified credentials",
+                ] : [
+                  "Scan and verify employee certifications",
+                  "Track workforce compliance in real-time",
+                  "AI-powered fraud detection system",
+                  "Advanced analytics and reporting",
                 ].map((feature, idx) => (
-                  <div key={idx} className="flex items-center gap-3 text-sm text-gray-600">
-                    <div className="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <div key={idx} className="flex items-center gap-3">
+                    <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
                       <svg
-                        className="w-3 h-3 text-green-600"
+                        className="w-3 h-3 text-white"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
+                        strokeWidth={3}
                       >
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          strokeWidth={2}
                           d="M5 13l4 4L19 7"
                         />
                       </svg>
                     </div>
-                    <span>{feature}</span>
+                    <span className="text-sm text-gray-700">{feature}</span>
                   </div>
                 ))}
               </div>

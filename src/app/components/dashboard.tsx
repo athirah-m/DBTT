@@ -13,9 +13,16 @@ import {
   MapPin,
   QrCode,
   CheckCircle,
+  TrendingUp,
+  AlertTriangle,
+  ScanLine,
 } from "lucide-react";
 
 export default function Dashboard() {
+  // Check if user is using employee or employer routes
+  const isEmployeeRoute = window.location.pathname.startsWith("/employee");
+  const baseRoute = isEmployeeRoute ? "/employee" : "/dashboard";
+  
   return (
     <div className="min-h-screen bg-stone-50">
       {/* Status Bar */}
@@ -91,7 +98,7 @@ export default function Dashboard() {
               <span>Member since Jan 2024</span>
             </div>
             <Link
-              to="/dashboard/qr/all"
+              to={`${baseRoute}/qr/all`}
               className="bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg px-3 py-1.5 flex items-center gap-1 transition-colors"
             >
               <QrCode className="w-4 h-4 text-white" />
@@ -100,10 +107,36 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* Compliance Alert */}
+        <Link
+          to={`${baseRoute}/compliance`}
+          className="block bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-5 mb-6 shadow-lg hover:shadow-xl transition-shadow"
+        >
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+              <AlertTriangle className="w-6 h-6 text-white" />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2">
+                <h3 className="font-bold text-white text-base">
+                  2 Certifications Expiring Soon
+                </h3>
+              </div>
+              <p className="text-sm text-red-100 mb-3">
+                Your AWS D17.1 cert expires in 23 days. Take action now to stay compliant.
+              </p>
+              <div className="flex items-center gap-2 text-white">
+                <TrendingUp className="w-4 h-4" />
+                <span className="text-sm font-semibold">View Analytics & Recommendations</span>
+              </div>
+            </div>
+          </div>
+        </Link>
+
         {/* Feature Grid */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           <Link
-            to="/dashboard/wallet"
+            to={`${baseRoute}/wallet`}
             className="bg-white rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow"
           >
             <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-3">
@@ -114,7 +147,7 @@ export default function Dashboard() {
           </Link>
 
           <Link
-            to="/dashboard/education"
+            to={`${baseRoute}/education`}
             className="bg-white rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow"
           >
             <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-3">
@@ -125,7 +158,7 @@ export default function Dashboard() {
           </Link>
 
           <Link
-            to="/dashboard/wallet"
+            to={`${baseRoute}/wallet`}
             className="bg-white rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow"
           >
             <div className="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center mb-3">
@@ -136,14 +169,14 @@ export default function Dashboard() {
           </Link>
 
           <Link
-            to="/dashboard/wallet"
+            to={`${baseRoute}/employer`}
             className="bg-white rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow"
           >
-            <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-3">
-              <Briefcase className="w-7 h-7 text-green-600" />
+            <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-3">
+              <Briefcase className="w-7 h-7 text-blue-600" />
             </div>
-            <h3 className="font-semibold text-gray-900 text-sm">Job Search</h3>
-            <p className="text-xs text-gray-500 mt-0.5">Find work</p>
+            <h3 className="font-semibold text-gray-900 text-sm">Employer</h3>
+            <p className="text-xs text-gray-500 mt-0.5">Workforce</p>
           </Link>
         </div>
 
@@ -172,7 +205,7 @@ export default function Dashboard() {
 
         {/* Quick Action */}
         <Link
-          to="/dashboard/verify"
+          to={`${baseRoute}/verify`}
           className="block bg-gradient-to-r from-orange-400 to-orange-500 rounded-2xl p-4 text-white shadow-sm"
         >
           <div className="flex items-center gap-3">
@@ -191,24 +224,30 @@ export default function Dashboard() {
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
         <div className="max-w-md mx-auto px-6 py-3">
           <div className="flex items-center justify-around">
-            <button className="flex flex-col items-center gap-1 py-2 px-4">
-              <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                <MessageCircle className="w-5 h-5 text-gray-600" />
-              </div>
-              <span className="text-xs text-gray-600">AI Chat</span>
-            </button>
-            <button className="flex flex-col items-center gap-1 py-2 px-4">
+            <Link to={baseRoute} className="flex flex-col items-center gap-1 py-2 px-4">
               <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center">
                 <Home className="w-5 h-5 text-white" />
               </div>
               <span className="text-xs text-orange-500 font-medium">Home</span>
-            </button>
-            <button className="flex flex-col items-center gap-1 py-2 px-4">
+            </Link>
+            <Link to={`${baseRoute}/wallet`} className="flex flex-col items-center gap-1 py-2 px-4">
               <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                <Settings className="w-5 h-5 text-gray-600" />
+                <Award className="w-5 h-5 text-gray-600" />
               </div>
-              <span className="text-xs text-gray-600">Settings</span>
-            </button>
+              <span className="text-xs text-gray-600">Wallet</span>
+            </Link>
+            <Link to={`${baseRoute}/education`} className="flex flex-col items-center gap-1 py-2 px-4">
+              <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                <GraduationCap className="w-5 h-5 text-gray-600" />
+              </div>
+              <span className="text-xs text-gray-600">Learn</span>
+            </Link>
+            <Link to={`${baseRoute}/verify`} className="flex flex-col items-center gap-1 py-2 px-4">
+              <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                <ScanLine className="w-5 h-5 text-gray-600" />
+              </div>
+              <span className="text-xs text-gray-600">Verify</span>
+            </Link>
           </div>
         </div>
       </div>

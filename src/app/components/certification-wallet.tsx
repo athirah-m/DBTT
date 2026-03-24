@@ -1,24 +1,28 @@
-import { useState } from "react";
 import { Link } from "react-router";
+import { useState } from "react";
+import { useCertificates } from "../context/CertificateContext";
 import {
   ArrowLeft,
   Award,
-  Calendar,
-  Shield,
+  CheckCircle,
+  Clock,
+  XCircle,
+  FileText,
   QrCode,
   Download,
   Share2,
-  ChevronRight,
-  CheckCircle,
+  Shield,
+  Home,
+  GraduationCap,
+  ScanLine,
   AlertTriangle,
-  XCircle,
-  Clock,
+  Calendar,
+  ChevronRight,
 } from "lucide-react";
-import { useCertificates } from "../context/CertificateContext";
 
 export default function CertificationWallet() {
-  const [selectedCert, setSelectedCert] = useState<string | null>(null);
   const { certificates } = useCertificates();
+  const [selectedCert, setSelectedCert] = useState<string | null>(null);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -249,11 +253,43 @@ export default function CertificationWallet() {
         {/* Add New Button */}
         <Link
           to="/dashboard/add-certification"
-          className="w-full mt-6 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm"
+          className="w-full mt-6 mb-20 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm"
         >
           <Shield className="w-5 h-5" />
           Add New Certification
         </Link>
+      </div>
+
+      {/* Bottom Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+        <div className="max-w-md mx-auto px-6 py-3">
+          <div className="flex items-center justify-around">
+            <Link to="/dashboard" className="flex flex-col items-center gap-1 py-2 px-4">
+              <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                <Home className="w-5 h-5 text-gray-600" />
+              </div>
+              <span className="text-xs text-gray-600">Home</span>
+            </Link>
+            <Link to="/dashboard/wallet" className="flex flex-col items-center gap-1 py-2 px-4">
+              <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center">
+                <Award className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-xs text-orange-500 font-medium">Wallet</span>
+            </Link>
+            <Link to="/dashboard/education" className="flex flex-col items-center gap-1 py-2 px-4">
+              <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                <GraduationCap className="w-5 h-5 text-gray-600" />
+              </div>
+              <span className="text-xs text-gray-600">Learn</span>
+            </Link>
+            <Link to="/dashboard/verify" className="flex flex-col items-center gap-1 py-2 px-4">
+              <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                <ScanLine className="w-5 h-5 text-gray-600" />
+              </div>
+              <span className="text-xs text-gray-600">Verify</span>
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

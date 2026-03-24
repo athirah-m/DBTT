@@ -14,12 +14,19 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Wallet,
+  Lock,
+  User,
 } from "lucide-react";
 import { useCertificates } from "../context/CertificateContext";
+import { useBlockchain } from "../context/BlockchainContext";
+import { blockchainService } from "../blockchain/blockchain-service";
+import WalletConnect from "./wallet-connect";
 
 export default function AddCertification() {
   const navigate = useNavigate();
   const { addCertificate } = useCertificates();
+  const { blockchainState, connectWallet, disconnectWallet } = useBlockchain();
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -33,12 +40,20 @@ export default function AddCertification() {
   const [expiryYear, setExpiryYear] = useState(new Date().getFullYear());
 
   const [formData, setFormData] = useState({
+    welderName: "",
+    ssoNumber: "",
+    badgeNumber: "",
+    stampNumber: "",
     certName: "",
     issuer: "",
+    location: "",
     certNumber: "",
     issueDate: "",
     expiryDate: "",
+    authorizingSignature: "",
   });
+
+  const [certNumberError, setCertNumberError] = useState("");
 
   const issuingAuthorities = [
     "CAAS - Civil Aviation Authority of Singapore",
@@ -49,11 +64,40 @@ export default function AddCertification() {
     "Other",
   ];
 
+  // Validation function for certification number based on issuer
+  const validateCertNumber = (issuer: string, certNumber: string): string => {
+    if (!certNumber) return "";
+    
+    const validationRules: { [key: string]: { prefix: string; label: string } } = {
+      "AWS - American Welding Society": { prefix: "AWS-", label: "AWS" },
+      "CAAS - Civil Aviation Authority of Singapore": { prefix: "CAAS-", label: "CAAS" },
+      "EASA - European Aviation Safety Agency": { prefix: "EASA-", label: "EASA" },
+      "ICAO - International Civil Aviation Organization": { prefix: "ICAO-", label: "ICAO" },
+      "FAA - Federal Aviation Administration": { prefix: "FAA-", label: "FAA" },
+    };
+
+    const rule = validationRules[issuer];
+    if (rule && !certNumber.startsWith(rule.prefix)) {
+      return `Certification number must start with "${rule.prefix}" for ${rule.label}`;
+    }
+    
+    return "";
+  };
+
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+
+    // Validate certification number when it changes or when issuer changes
+    if (name === "certNumber") {
+      const error = validateCertNumber(formData.issuer, value);
+      setCertNumberError(error);
+    } else if (name === "issuer") {
+      const error = validateCertNumber(value, formData.certNumber);
+      setCertNumberError(error);
+    }
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,13 +116,19 @@ export default function AddCertification() {
 
     // Simulate API call and then add certificate
     setTimeout(() => {
-      // Add the certificate to context
+      // Add the certificate to context with all new fields
       addCertificate({
-        name: formData.certName,
+        welderName: formData.welderName,
+        ssoNumber: formData.ssoNumber,
+        badgeNumber: formData.badgeNumber,
+        stampNumber: formData.stampNumber,
+        certificationType: formData.certName,
+        certificationNumber: formData.certNumber,
         issuer: formData.issuer,
-        certNumber: formData.certNumber,
+        location: formData.location,
         issueDate: formData.issueDate,
         expiryDate: formData.expiryDate,
+        authorizingSignature: formData.authorizingSignature,
         fileName: uploadedFile?.name,
         fileUrl: filePreview || undefined,
       });
@@ -182,7 +232,8 @@ export default function AddCertification() {
     formData.certNumber &&
     formData.issueDate &&
     formData.expiryDate &&
-    uploadedFile;
+    uploadedFile &&
+    !certNumberError;
 
   useEffect(() => {
     if (uploadedFile) {
@@ -248,20 +299,110 @@ export default function AddCertification() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Certification Name */}
+            {/* Welder Information Section */}
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+              <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <User className="w-5 h-5 text-orange-500" />
+                Welder Information
+              </h3>
+              
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">
+                    Welder Name
+                  </label>
+                  <input
+                    type="text"
+                    name="welderName"
+                    value={formData.welderName}
+                    onChange={handleInputChange}
+                    placeholder="e.g., John Doe"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      SSO NO
+                    </label>
+                    <input
+                      type="text"
+                      name="ssoNumber"
+                      value={formData.ssoNumber}
+                      onChange={handleInputChange}
+                      placeholder="SSO-123456"
+                      className="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      BADGE NO
+                    </label>
+                    <input
+                      type="text"
+                      name="badgeNumber"
+                      value={formData.badgeNumber}
+                      onChange={handleInputChange}
+                      placeholder="BADGE-789"
+                      className="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                      STAMP NO
+                    </label>
+                    <input
+                      type="text"
+                      name="stampNumber"
+                      value={formData.stampNumber}
+                      onChange={handleInputChange}
+                      placeholder="STAMP-345"
+                      className="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Certification Details Section */}
+            <div className="bg-gray-100 px-3 py-2 rounded-lg">
+              <h3 className="font-bold text-gray-700 text-sm">Certification Details</h3>
+            </div>
+
+            {/* Certification Type (was certName) */}
             <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
               <label className="flex items-center gap-2 text-sm font-medium text-gray-900 mb-3">
                 <Award className="w-4 h-4 text-orange-500" />
-                Certification Name
+                Certification Type
               </label>
               <input
                 type="text"
                 name="certName"
                 value={formData.certName}
                 onChange={handleInputChange}
-                placeholder="e.g., AWS D17.1 Aerospace Welding"
+                placeholder="e.g., TIG WELDING (NICKEL ALLOY)"
                 className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
                 required
+              />
+            </div>
+
+            {/* Location/Facility */}
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-900 mb-3">
+                <Building className="w-4 h-4 text-orange-500" />
+                Location/Facility
+              </label>
+              <input
+                type="text"
+                name="location"
+                value={formData.location}
+                onChange={handleInputChange}
+                placeholder="e.g., GE AVIATION, ENGINE SERVICES-SINGAPORE"
+                className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
               />
             </div>
 
@@ -303,6 +444,25 @@ export default function AddCertification() {
                 placeholder="e.g., AWS-AER-2024-001"
                 className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 font-mono focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
                 required
+              />
+              {certNumberError && (
+                <p className="text-xs text-red-500 mt-1">{certNumberError}</p>
+              )}
+            </div>
+
+            {/* Authorizing Signature */}
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-900 mb-3">
+                <Shield className="w-4 h-4 text-orange-500" />
+                Authorizing Signature
+              </label>
+              <input
+                type="text"
+                name="authorizingSignature"
+                value={formData.authorizingSignature}
+                onChange={handleInputChange}
+                placeholder="e.g., John Smith (Inspector)"
+                className="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
               />
             </div>
 
@@ -570,6 +730,11 @@ export default function AddCertification() {
                   </p>
                 </div>
               </div>
+            </div>
+
+            {/* Blockchain Wallet Connection */}
+            <div>
+              <WalletConnect />
             </div>
 
             {/* Submit Button */}

@@ -2,11 +2,28 @@ import { createContext, useContext, useState, ReactNode } from "react";
 
 export interface Certificate {
   id: string;
-  name: string;
+  // Welder Information
+  welderName: string;
+  ssoNumber?: string; // SSO NO from real cert
+  badgeNumber?: string; // BADGE NO from real cert
+  stampNumber?: string; // STAMP NO from real cert
+  welderPhoto?: string;
+  
+  // Certification Details
+  certificationType: string; // e.g., "TIG WELDING (NICKEL ALLOY)"
+  certificationNumber: string; // Main cert number
   issuer: string;
-  certNumber: string;
+  location?: string; // e.g., "GE AVIATION, ENGINE SERVICES-SINGAPORE"
+  
+  // Dates
   issueDate: string;
   expiryDate: string;
+  
+  // Signatures & Verification
+  authorizingSignature?: string; // Name or signature data
+  operatorSignature?: string;
+  
+  // Status & Files
   status: "valid" | "pending" | "expiring" | "expired";
   fileUrl?: string;
   fileName?: string;
@@ -25,51 +42,81 @@ export function CertificateProvider({ children }: { children: ReactNode }) {
   const [certificates, setCertificates] = useState<Certificate[]>([
     {
       id: "1",
-      name: "AWS D17.1 Aerospace Welding",
+      welderName: "Marcus Chen",
+      ssoNumber: "SSO-2024-8293",
+      badgeNumber: "BADGE-MC-001",
+      stampNumber: "STAMP-8293",
+      certificationType: "TIG WELDING (NICKEL ALLOY)",
+      certificationNumber: "AWS-AER-2024-001",
       issuer: "AWS - American Welding Society",
-      certNumber: "AWS-AER-2024-001",
+      location: "GE AVIATION, ENGINE SERVICES-SINGAPORE",
       issueDate: "2024-01-15",
       expiryDate: "2027-01-15",
+      authorizingSignature: "Robert Johnson (Chief Inspector)",
       status: "valid",
       fileName: "AWS_D17.1_Certificate.pdf",
-      fileUrl: "data:application/pdf;base64,sample", // Mock URL for demo
+      fileUrl: "data:application/pdf;base64,sample",
     },
     {
       id: "2",
-      name: "ASME Section IX Pressure Vessel",
+      welderName: "Marcus Chen",
+      ssoNumber: "SSO-2024-8293",
+      badgeNumber: "BADGE-MC-001",
+      stampNumber: "STAMP-8293",
+      certificationType: "PRESSURE VESSEL WELDING (ASME IX)",
+      certificationNumber: "ASME-IX-2024-892",
       issuer: "ASME - American Society of Mechanical Engineers",
-      certNumber: "ASME-IX-2024-892",
+      location: "GE AVIATION, ENGINE SERVICES-SINGAPORE",
       issueDate: "2024-02-20",
       expiryDate: "2027-02-20",
+      authorizingSignature: "Sarah Martinez (Quality Manager)",
       status: "valid",
       fileName: "ASME_Section_IX.pdf",
       fileUrl: "data:application/pdf;base64,sample",
     },
     {
       id: "3",
-      name: "FAA Airframe Welding Certification",
+      welderName: "Marcus Chen",
+      ssoNumber: "SSO-2024-8293",
+      badgeNumber: "BADGE-MC-001",
+      stampNumber: "STAMP-8293",
+      certificationType: "AIRFRAME WELDING CERTIFICATION",
+      certificationNumber: "FAA-AFW-2023-4521",
       issuer: "FAA - Federal Aviation Administration",
-      certNumber: "FAA-AFW-2023-4521",
+      location: "GE AVIATION, ENGINE SERVICES-SINGAPORE",
       issueDate: "2023-11-10",
       expiryDate: "2026-11-10",
+      authorizingSignature: "David Thompson (FAA Inspector)",
       status: "valid",
     },
     {
       id: "4",
-      name: "EASA Part-66 Welding License",
+      welderName: "Marcus Chen",
+      ssoNumber: "SSO-2024-8293",
+      badgeNumber: "BADGE-MC-001",
+      stampNumber: "STAMP-8293",
+      certificationType: "PART-66 WELDING LICENSE",
+      certificationNumber: "EASA-P66-W-2024-338",
       issuer: "EASA - European Aviation Safety Agency",
-      certNumber: "EASA-P66-W-2024-338",
+      location: "GE AVIATION, ENGINE SERVICES-SINGAPORE",
       issueDate: "2024-03-05",
       expiryDate: "2026-05-20",
+      authorizingSignature: "Michael Chen (EASA Examiner)",
       status: "expiring",
     },
     {
       id: "5",
-      name: "API 1104 Pipeline Welding",
+      welderName: "Marcus Chen",
+      ssoNumber: "SSO-2024-8293",
+      badgeNumber: "BADGE-MC-001",
+      stampNumber: "STAMP-8293",
+      certificationType: "PIPELINE WELDING (API 1104)",
+      certificationNumber: "API-1104-2023-7732",
       issuer: "API - American Petroleum Institute",
-      certNumber: "API-1104-2023-7732",
+      location: "GE AVIATION, ENGINE SERVICES-SINGAPORE",
       issueDate: "2023-08-15",
       expiryDate: "2026-08-15",
+      authorizingSignature: "James Wilson (API Authorized Inspector)",
       status: "valid",
     },
   ]);
